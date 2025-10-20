@@ -1,5 +1,16 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-import { tenants, featureFlags, features } from '../../db/schema';
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
+import {
+  tenants,
+  featureFlags,
+  features,
+  values,
+  valuesTenantsView,
+} from '../../../drizzle/schema';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { eq, and, desc, like } from 'drizzle-orm';
 import { GetFeaturesQueryDto } from './dto/get-features.dto';
@@ -7,6 +18,7 @@ import { UpsertFeatureDto, StrategyDto } from './dto/upsert-feature.dto';
 import { AuditService } from '../audit/audit.service';
 import { CacheService } from '../redis/cache.service';
 import type { EnvDto } from './dto/get-features.dto';
+import { sql } from 'drizzle-orm';
 @Injectable()
 export class FeatureService {
   constructor(
@@ -14,7 +26,31 @@ export class FeatureService {
     private readonly auditService: AuditService,
     private readonly cache: CacheService,
   ) {}
+
+  async getTest() {
+    throw new BadRequestException('Test error from FeatureService');
+    const result = await this.db.execute(
+      sql`SELECT * FROM values_tenants_view;`,
+    );
+
+    return result;
+  }
+
+  async getData() {
+    const results = await this.db.select().from(valuesTenantsView);
+  }
+
   async getFeatures(query: GetFeaturesQueryDto) {
+    // const results = await this.db
+    //   .select()
+    //   .from(tenantValuesDetails)
+    //   .where(eq(schema.tenantValuesDetails.tenantName, 'Super Corp'));
+
+    // // results will be fully typed!
+    // console.log(results);
+    const test = await this.db.select().from(featureFlags);
+    console.log(test);
+
     const dataPerPage = query.limit ?? 10;
     const currentPage = query.page ?? 1;
     const offset = (currentPage - 1) * dataPerPage;
@@ -22,9 +58,11 @@ export class FeatureService {
     const targetTenant = await this.db
       .select()
       .from(tenants)
-      .where(eq(tenants.slug, query.tenant));
+      .where(eq(tenants.id, 1))
+      .fullJoin(values, eq(tenants.id, values.id));
+    console.log(targetTenant);
 
-    const tenantId = targetTenant[0].id;
+    const tenantId = 5;
 
     const cacheKey = this.cache.buildKey([
       'features:list',

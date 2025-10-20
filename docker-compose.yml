@@ -1,6 +1,3 @@
-
-version: '3.8'
-
 services:
   db:
     image: postgres:16
@@ -11,29 +8,61 @@ services:
       POSTGRES_PASSWORD: mypassword
       POSTGRES_DB: mydatabase
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - monitoring
   redis:
     image: redis:7-alpine
     container_name: my_redis_cache
     restart: always
     ports:
       - '6379:6379'
+    networks:
+      - monitoring
 
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus-nest-app-test
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana-nest-app-test
+    ports:
+      - '3010:3000' # host:container (Grafana's internal port is 3000)
+    depends_on:
+      - prometheus
+    networks:
+      - monitoring
 
   app:
     build: .
     container_name: my_app
     depends_on:
       - db
+    environment:
+      DATABASE_HOST: db
+    networks:
+      - monitoring
+
     env_file:
       - ./.env
     ports:
-      - "3333:3333"
+      - '3333:3333'
     volumes:
       - .:/app
     working_dir: /app
 
 volumes:
   pgdata:
+
+networks:
+  monitoring:
+    driver: bridge

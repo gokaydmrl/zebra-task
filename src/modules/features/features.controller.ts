@@ -26,16 +26,26 @@ import { DeleteFeatureDto } from './dto/upsert-feature.dto';
 import type { Request } from 'express';
 @ApiTags('features')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+//@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('features')
 export class FeatureController {
   constructor(private readonly featureService: FeatureService) {}
   @Get()
-  @Roles('admin')
+  //@Roles('admin')
   @ApiOperation({ summary: 'Fetch feature flags for tenant/env' })
   @ApiOkResponse({ description: 'Feature flags with pagination' })
-  async list(@Query() query: GetFeaturesQueryDto) {
+  list(@Query() query: GetFeaturesQueryDto) {
     return this.featureService.getFeatures(query);
+  }
+
+  @Get('test')
+  test() {
+    return this.featureService.getTest();
+  }
+
+  @Get('data')
+  data() {
+    return this.featureService.getData();
   }
 
   @Post('upsert')

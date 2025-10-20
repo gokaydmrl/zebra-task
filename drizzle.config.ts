@@ -3,10 +3,10 @@ import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
   out: './drizzle',
-  schema: './src/db/schema.ts',
+  schema: './drizzle/schema.ts',
   dialect: 'postgresql',
   dbCredentials: {
-    host: 'localhost',
+    host: 'db',
     port: 5432,
     user: 'myuser',
     password: 'mypassword',

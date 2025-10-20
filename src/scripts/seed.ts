@@ -1,5 +1,5 @@
 import { createDrizzle } from '../modules/database/db.service';
-import { tenants, features, featureFlags } from '../db/schema';
+import { tenants, features, featureFlags } from '../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 
 async function main() {

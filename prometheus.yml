@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s # Scrape metrics every 15 seconds
+
+
+
+scrape_configs:
+  - job_name: 'nestjs-app'
+    tls_config:
+      insecure_skip_verify: true
+
+    static_configs:
+      - targets: ['my_app:3333'] # Points to your NestJS app running on your host machine from inside the Docker container.

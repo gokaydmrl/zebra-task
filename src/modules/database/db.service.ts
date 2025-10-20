@@ -1,16 +1,9 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as schema from '../../db/schema';
+import * as schema from '../../../drizzle/schema';
 
-// Make sure to load environment variables
 import 'dotenv/config';
 
-// Create a connection pool to the database
-
-/**
- * Create a Drizzle instance from either an existing Pool or a connection string.
- * If both are omitted, falls back to process.env.DATABASE_URL.
- */
 export function createDrizzle(connectionString?: string, existingPool?: Pool) {
   let pool: Pool;
 
@@ -19,6 +12,8 @@ export function createDrizzle(connectionString?: string, existingPool?: Pool) {
   } else if (connectionString) {
     pool = new Pool({ connectionString });
   } else if (process.env.DATABASE_URL) {
+    console.log(process.env.DATABASE_URL);
+
     pool = new Pool({ connectionString: process.env.DATABASE_URL });
   } else {
     throw new Error(

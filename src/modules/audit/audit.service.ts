@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { auditLogs } from '../../db/schema';
+import { auditLogs } from '../../../drizzle/schema';
 
 type Db = ReturnType<typeof drizzle>;
 
